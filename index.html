@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Cursos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f4; --bg3: #fafaf9;
+    --text: #1c1c1b; --text2: #6b6b69; --text3: #a1a09d;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.2);
+    --success: #15803d; --success-bg: #f0fdf4;
+    --warn: #a16207; --warn-bg: #fefce8;
+    --danger: #b91c1c; --danger-bg: #fef2f2;
+    --radius: 10px; --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+  .page { max-width: 680px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  header { margin-bottom: 2rem; }
+  header h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  header p { font-size: 14px; color: var(--text2); }
+  .tabs { display: flex; gap: 4px; background: var(--bg2); border-radius: var(--radius-lg); padding: 4px; margin-bottom: 1.25rem; }
+  .tab { flex: 1; padding: 8px 4px; border: none; background: none; border-radius: var(--radius); font-size: 13px; font-weight: 500; color: var(--text2); cursor: pointer; transition: all .15s; font-family: inherit; }
+  .tab.active { background: var(--bg); color: var(--text); box-shadow: var(--shadow); border: 0.5px solid var(--border); }
+  .panel { display: none; } .panel.active { display: block; }
+  .section { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+  .stitle { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .row label { font-size: 14px; color: var(--text); flex: 1; }
+  .pfx { font-size: 14px; color: var(--text2); }
+  input[type=number], input[type=text] { font-family: inherit; font-size: 14px; color: var(--text); background: var(--bg); border: 0.5px solid var(--border2); border-radius: var(--radius); padding: 6px 10px; outline: none; transition: border .15s; }
+  input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+  input[type=number] { width: 110px; text-align: right; }
+  input[type=text] { flex: 1; }
+  input[type=range] { flex: 1; max-width: 180px; accent-color: #6366f1; }
+  .add-btn { background: none; border: 0.5px dashed var(--border2); border-radius: var(--radius); padding: 7px 12px; font-size: 13px; color: var(--text2); cursor: pointer; width: 100%; margin-top: 4px; font-family: inherit; transition: background .15s; }
+  .add-btn:hover { background: var(--bg2); }
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 17px; padding: 2px 4px; flex-shrink: 0; transition: color .15s; }
+  .del-btn:hover { color: var(--danger); }
+  .note { font-size: 12px; color: var(--text3); margin-top: 3px; line-height: 1.5; }
+  .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .toggle-row .tl { font-size: 14px; color: var(--text2); flex: 1; }
+  .toggle { position: relative; width: 38px; height: 21px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .stog { position: absolute; inset: 0; background: #d1d5db; border-radius: 21px; cursor: pointer; transition: background .2s; }
+  .toggle input:checked + .stog { background: #1D9E75; }
+  .stog::before { content: ''; position: absolute; width: 15px; height: 15px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .toggle input:checked + .stog::before { transform: translateX(17px); }
+  .slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .slider-row label { font-size: 14px; color: var(--text); flex: 1; }
+  .sv { font-size: 14px; font-weight: 600; min-width: 40px; color: #6366f1; }
+  /* precio hero */
+  .precio-hero { background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); border: 1px solid #c4b5fd; border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+  .ph-label { font-size: 12px; color: #7c3aed; font-weight: 500; margin-bottom: 4px; }
+  .ph-val { font-size: 42px; font-weight: 600; color: #4c1d95; line-height: 1; }
+  .ph-sub { font-size: 12px; color: #8b5cf6; margin-top: 6px; }
+  .ph-pills { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+  .pill { font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 20px; white-space: nowrap; }
+  .pill.min { background: var(--warn-bg); color: var(--warn); border: 0.5px solid #fde68a; }
+  .pill.sug { background: var(--success-bg); color: var(--success); border: 0.5px solid #bbf7d0; }
+  /* metrics */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+  .metric { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; box-shadow: var(--shadow); }
+  .metric .ml { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .metric .mv { font-size: 20px; font-weight: 600; color: var(--text); }
+  .metric.gain .mv { color: var(--success); }
+  .metric.loss .mv { color: var(--danger); }
+  /* breakdown */
+  .bdown { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+  .br { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 0.5px solid var(--border); }
+  .br:last-child { border-bottom: none; }
+  .br .bl { color: var(--text2); }
+  .br .bv { font-weight: 500; color: var(--text); }
+  .br.tot .bl { color: var(--text); font-weight: 600; font-size: 15px; }
+  .bar-wrap { margin: 12px 0 6px; }
+  .bar-bg { background: var(--bg2); border-radius: 6px; height: 10px; overflow: hidden; }
+  .bar-fill { height: 10px; border-radius: 6px; transition: width .4s; }
+  .bar-lbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); margin-top: 4px; }
+  /* equilibrio */
+  .eq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+  .eq-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; box-shadow: var(--shadow); }
+  .eq-lbl { font-size: 12px; color: var(--text2); }
+  .eq-big { font-size: 24px; font-weight: 600; margin: 4px 0 2px; }
+  .eq-note { font-size: 11px; color: var(--text3); line-height: 1.5; }
+  /* tabla */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { font-size: 11px; font-weight: 600; color: var(--text2); text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: .04em; }
+  td { padding: 8px 8px; border-bottom: 0.5px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr.actual td { background: #f5f3ff; font-weight: 500; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 20px; }
+  .badge.ok { background: var(--success-bg); color: var(--success); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.bad { background: var(--danger-bg); color: var(--danger); }
+  /* escenarios */
+  .esc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+  .esc-card { border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; background: var(--bg); position: relative; box-shadow: var(--shadow); }
+  .esc-card.best { border: 2px solid #1D9E75; }
+  .esc-badge { position: absolute; top: -1px; right: 10px; font-size: 11px; background: #1D9E75; color: white; padding: 2px 10px; border-radius: 0 0 8px 8px; font-weight: 600; }
+  .esc-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .esc-sub { font-size: 12px; color: var(--text2); margin-bottom: 10px; }
+  .esc-price { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+  .esc-util { font-size: 13px; font-weight: 600; }
+  /* go btn */
+  .go-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: #6366f1; border: none; border-radius: var(--radius); padding: 10px 20px; font-size: 14px; font-weight: 500; color: white; cursor: pointer; width: 100%; margin-top: 4px; font-family: inherit; transition: background .15s; }
+  .go-btn:hover { background: #4f46e5; }
+  footer { text-align: center; font-size: 12px; color: var(--text3); margin-top: 2rem; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1><i class="ti ti-calculator"></i> Calculadora de Cursos</h1>
+    <p>Ingresa tus costos y número de alumnos — la calculadora determina el precio ideal.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('datos')"><i class="ti ti-edit"></i> Costos</button>
+    <button class="tab" onclick="showTab('precio')"><i class="ti ti-tag"></i> Mi precio</button>
+    <button class="tab" onclick="showTab('equilibrio')"><i class="ti ti-scale"></i> Equilibrio</button>
+    <button class="tab" onclick="showTab('escenarios')"><i class="ti ti-layers"></i> Escenarios</button>
+  </div>
+
+  <!-- COSTOS -->
+  <div class="panel active" id="tab-datos">
+    <div class="section">
+      <div class="stitle"><i class="ti ti-users"></i> Alumnos y margen</div>
+      <div class="row"><label>Número de alumnos</label><input type="number" id="alumnos" value="4" min="1" oninput="calc()"></div>
+      <div class="slider-row">
+        <label>Margen de ganancia deseado</label>
+        <input type="range" id="margen" min="0" max="70" value="20" step="1" oninput="document.getElementById('m-val').textContent=this.value+'%';calc()">
+        <span class="sv" id="m-val">20%</span>
+      </div>
+      <p class="note">Con 0% solo cubres costos. Sube el margen para definir tu ganancia.</p>
+    </div>
+    <div class="section">
+      <div class="stitle"><i class="ti ti-receipt"></i> Gastos variables <span style="font-size:11px;font-weight:400;text-transform:none;">(se multiplican por alumno)</span></div>
+      <div id="por-alumno"></div>
+      <button class="add-btn" onclick="addRow('por-alumno')"><i class="ti ti-plus"></i> Agregar concepto</button>
+    </div>
+    <div class="section">
+      <div class="stitle"><i class="ti ti-building"></i> Gastos fijos</div>
+      <div id="fijos"></div>
+      <button class="add-btn" onclick="addRow('fijos')"><i class="ti ti-plus"></i> Agregar concepto</button>
+    </div>
+    <div class="section">
+      <div class="stitle"><i class="ti ti-speakerphone"></i> Marketing</div>
+      <div class="row"><label>Gasto de marketing</label><span class="pfx">$</span><input type="number" id="mkt-val" value="5600" min="0" oninput="calc()"></div>
+      <div class="toggle-row"><span class="tl">Incluir en el cálculo</span><label class="toggle"><input type="checkbox" id="mkt-tog" onchange="calc()"><span class="stog"></span></label></div>
+      <p class="note">Actívalo solo si este gasto es exclusivo del curso.</p>
+    </div>
+    <button class="go-btn" onclick="showTab('precio')">Ver mi precio sugerido <i class="ti ti-arrow-right"></i></button>
+  </div>
+
+  <!-- MI PRECIO -->
+  <div class="panel" id="tab-precio">
+    <div id="precio-hero"></div>
+    <div class="metrics" id="res-metrics"></div>
+    <div class="bdown" id="res-breakdown"></div>
+  </div>
+
+  <!-- EQUILIBRIO -->
+  <div class="panel" id="tab-equilibrio">
+    <div class="stitle" style="margin-bottom:12px;"><i class="ti ti-scale"></i> Punto de equilibrio</div>
+    <div class="eq-grid" id="eq-cards"></div>
+    <div class="section">
+      <div class="stitle"><i class="ti ti-table"></i> Precio por número de alumnos</div>
+      <div class="tbl-wrap"><table id="price-tbl"></table></div>
+    </div>
+  </div>
+
+  <!-- ESCENARIOS -->
+  <div class="panel" id="tab-escenarios">
+    <div class="stitle" style="margin-bottom:12px;"><i class="ti ti-layers"></i> Comparativa de escenarios</div>
+    <div class="esc-grid" id="esc-grid"></div>
+    <div class="bdown" id="esc-detail"></div>
+  </div>
+
+  <footer>Calculadora de cursos · Hecha con ❤️</footer>
+</div>
+
+<script>
+const varData=[{label:'Ingredientes (por alumno)',val:189}];
+const fijoData=[{label:'Sueldo chef',val:2000},{label:'Sueldo asistente',val:315},{label:'Gastos indirectos',val:870},{label:'Snacks',val:200}];
+
+function showTab(id){
+  const ids=['datos','precio','equilibrio','escenarios'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',ids[i]===id));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+}
+function fmt(n){return '$'+Math.abs(Math.round(n)).toLocaleString('es-MX');}
+function getData(cid){return cid==='por-alumno'?varData:fijoData;}
+
+function renderRows(cid){
+  const data=getData(cid);
+  const c=document.getElementById(cid);c.innerHTML='';
+  data.forEach((item,i)=>{
+    const d=document.createElement('div');d.className='row';
+    d.innerHTML=`<input type="text" value="${item.label}" oninput="getData('${cid}')[${i}].label=this.value"><span class="pfx">$</span><input type="number" value="${item.val}" min="0" oninput="getData('${cid}')[${i}].val=parseFloat(this.value)||0;calc()" style="width:100px;"><button class="del-btn" onclick="delRow('${cid}',${i})" aria-label="Eliminar"><i class='ti ti-x'></i></button>`;
+    c.appendChild(d);
+  });
+}
+function addRow(cid){getData(cid).push({label:'Nuevo concepto',val:0});renderRows(cid);calc();}
+function delRow(cid,i){getData(cid).splice(i,1);renderRows(cid);calc();}
+
+function getParams(){
+  return {
+    alumnos:Math.max(1,parseFloat(document.getElementById('alumnos').value)||1),
+    margen:parseInt(document.getElementById('margen').value)||0,
+    mktVal:parseFloat(document.getElementById('mkt-val').value)||0,
+    inclMkt:document.getElementById('mkt-tog').checked
+  };
+}
+function calcPrecio(alumnos,cvu,cf,margen){
+  const precioMin=(cf/alumnos)+cvu;
+  const precioSug=margen<100?precioMin/(1-margen/100):precioMin*2;
+  return {precioMin:Math.ceil(precioMin),precioSug:Math.ceil(precioSug)};
+}
+function calcResult(alumnos,precio,cvu,cf){
+  const ingresos=precio*alumnos;
+  const gastoVar=cvu*alumnos;
+  const gastos=gastoVar+cf;
+  const utilidad=ingresos-gastos;
+  const margenReal=ingresos>0?(utilidad/ingresos)*100:0;
+  return {ingresos,gastoVar,gastos,utilidad,margenReal};
+}
+
+function calc(){
+  const {alumnos,margen,mktVal,inclMkt}=getParams();
+  const cvu=varData.reduce((s,x)=>s+x.val,0);
+  const cf=fijoData.reduce((s,x)=>s+x.val,0)+(inclMkt?mktVal:0);
+  const {precioMin,precioSug}=calcPrecio(alumnos,cvu,cf,margen);
+  const r=calcResult(alumnos,precioSug,cvu,cf);
+  const barColor=r.utilidad>=0?'#1D9E75':'#E24B4A';
+  const barPct=Math.min(100,r.ingresos>0?(r.gastos/r.ingresos)*100:100);
+
+  document.getElementById('precio-hero').innerHTML=`
+    <div class="precio-hero">
+      <div><div class="ph-label">Precio sugerido por alumno</div>
+        <div class="ph-val">${fmt(precioSug)}</div>
+        <div class="ph-sub">Con ${alumnos} alumnos · ${margen}% de margen</div></div>
+      <div class="ph-pills">
+        <span class="pill min"><i class='ti ti-alert-triangle'></i> Mínimo sin perder: ${fmt(precioMin)}</span>
+        <span class="pill sug"><i class='ti ti-check'></i> Con ${margen}% margen: ${fmt(precioSug)}</span>
+      </div>
+    </div>`;
+
+  document.getElementById('res-metrics').innerHTML=`
+    <div class="metric"><div class="ml">Ingresos totales</div><div class="mv">${fmt(r.ingresos)}</div></div>
+    <div class="metric"><div class="ml">Total gastos</div><div class="mv">${fmt(r.gastos)}</div></div>
+    <div class="metric ${r.utilidad>=0?'gain':'loss'}"><div class="ml">Ganancia</div><div class="mv">${r.utilidad>=0?'':'-'}${fmt(r.utilidad)}</div></div>
+    <div class="metric gain"><div class="ml">Margen real</div><div class="mv">${Math.round(r.margenReal)}%</div></div>`;
+
+  document.getElementById('res-breakdown').innerHTML=`
+    <div class="br"><span class="bl">Ingresos (${alumnos} × ${fmt(precioSug)})</span><span class="bv">${fmt(r.ingresos)}</span></div>
+    <div class="br"><span class="bl">Gastos variables (${alumnos} × ${fmt(cvu)})</span><span class="bv">-${fmt(r.gastoVar)}</span></div>
+    <div class="br"><span class="bl">Gastos fijos</span><span class="bv">-${fmt(r.gastos-r.gastoVar)}</span></div>
+    <div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:${barPct}%;background:${barColor};"></div></div>
+    <div class="bar-lbl"><span>0%</span><span>Gastos: ${Math.round(barPct)}% de ingresos</span><span>100%</span></div></div>
+    <div class="br tot"><span class="bl">Ganancia neta</span><span class="bv" style="color:${barColor};">${r.utilidad>=0?'':'-'}${fmt(r.utilidad)}</span></div>`;
+
+  document.getElementById('eq-cards').innerHTML=`
+    <div class="eq-card"><div class="eq-lbl">Costo variable por alumno</div><div class="eq-big">${fmt(cvu)}</div><div class="eq-note">Gasto que se repite por cada inscrito</div></div>
+    <div class="eq-card"><div class="eq-lbl">Costos fijos totales</div><div class="eq-big">${fmt(cf)}</div><div class="eq-note">Pagas esto sin importar cuántos alumnos</div></div>
+    <div class="eq-card"><div class="eq-lbl">Precio mínimo (${alumnos} alumnos)</div><div class="eq-big" style="color:var(--warn);">${fmt(precioMin)}</div><div class="eq-note">Solo cubres costos, sin ganancia</div></div>
+    <div class="eq-card"><div class="eq-lbl">Precio sugerido (+${margen}%)</div><div class="eq-big" style="color:var(--success);">${fmt(precioSug)}</div><div class="eq-note">Precio recomendado para tu negocio</div></div>`;
+
+  const alumnosTabla=[3,4,5,6,8,10,12,15];
+  let tbl=`<thead><tr><th>Alumnos</th><th>Costo total</th><th>Precio mínimo</th><th>Precio +${margen}%</th><th>Estado</th></tr></thead><tbody>`;
+  alumnosTabla.forEach(n=>{
+    const pm=Math.ceil((cf/n)+cvu);
+    const ps=Math.ceil(pm/(1-(margen/100)));
+    const badge=precioSug>=ps?'ok':precioSug>=pm?'warn':'bad';
+    const badgeTxt=badge==='ok'?'Rentable':badge==='warn'?'Al límite':'Por debajo';
+    tbl+=`<tr class="${n===alumnos?'actual':''}"><td>${n}${n===alumnos?' ←':''}</td><td>${fmt(cvu*n+cf)}</td><td>${fmt(pm)}</td><td>${fmt(ps)}</td><td><span class="badge ${badge}">${badgeTxt}</span></td></tr>`;
+  });
+  document.getElementById('price-tbl').innerHTML=tbl+'</tbody>';
+
+  const escenarios=[
+    {name:'Pesimista',al:Math.max(1,alumnos-2),mg:0},
+    {name:'Actual',al:alumnos,mg:margen},
+    {name:'Optimista',al:alumnos+2,mg:margen},
+    {name:'Lleno',al:8,mg:margen},
+  ];
+  let bestUtil=-Infinity,bestIdx=0;
+  const ev=escenarios.map((e,i)=>{
+    const p=calcPrecio(e.al,cvu,cf,e.mg);
+    const rv=calcResult(e.al,p.precioSug,cvu,cf);
+    if(rv.utilidad>bestUtil){bestUtil=rv.utilidad;bestIdx=i;}
+    return {...rv,precioSug:p.precioSug};
+  });
+  let eg='',ed='';
+  escenarios.forEach((e,i)=>{
+    const v=ev[i];const c=v.utilidad>=0?'#1D9E75':'#E24B4A';const isBest=i===bestIdx&&v.utilidad>0;
+    eg+=`<div class="esc-card ${isBest?'best':''}">${isBest?'<div class="esc-badge">Mejor</div>':''}<div class="esc-name">${e.name}</div><div class="esc-sub">${e.al} alumnos · ${e.mg}% margen</div><div class="esc-price">${fmt(v.precioSug)} / alumno</div><div class="esc-util" style="color:${c};">${v.utilidad>=0?'':'-'}${fmt(v.utilidad)}</div><div style="font-size:11px;color:var(--text3);">Margen real: ${Math.round(v.margenReal)}%</div></div>`;
+    ed+=`<div class="br"><span class="bl">${e.name} — ${e.al} alumnos a ${fmt(v.precioSug)}</span><span class="bv" style="color:${c};">${v.utilidad>=0?'':'-'}${fmt(v.utilidad)}</span></div>`;
+  });
+  document.getElementById('esc-grid').innerHTML=eg;
+  document.getElementById('esc-detail').innerHTML=ed;
+}
+
+renderRows('por-alumno');
+renderRows('fijos');
+calc();
+</script>
+</body>
+</html>
